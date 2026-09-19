@@ -18,6 +18,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.antoniocostadossantos.listadecompras.core.extensions.orFalse
+import com.antoniocostadossantos.listadecompras.core.ui.components.FilterDropdownMenu
 import com.antoniocostadossantos.listadecompras.core.ui.components.ProductInfoDialog
 import com.antoniocostadossantos.listadecompras.core.ui.components.ProductItem
 import com.antoniocostadossantos.listadecompras.core.ui.components.ProductOptions
@@ -25,7 +26,9 @@ import com.antoniocostadossantos.listadecompras.core.ui.components.SearchBar
 import com.antoniocostadossantos.listadecompras.core.ui.components.TotalValue
 import com.antoniocostadossantos.listadecompras.core.ui.screens.DefaultEmptyListScreen
 import com.antoniocostadossantos.listadecompras.core.ui.screens.DefaultLoadingScreen
+import com.antoniocostadossantos.listadecompras.domain.model.Product
 import com.antoniocostadossantos.listadecompras.presenter.features.home.viewmodel.HomeIntent
+import com.antoniocostadossantos.listadecompras.presenter.features.home.viewmodel.HomeUiViewState
 import com.antoniocostadossantos.listadecompras.presenter.features.home.viewmodel.HomeViewModel
 import org.koin.androidx.compose.koinViewModel
 
@@ -36,6 +39,102 @@ fun HomeScreen(
     viewModel: HomeViewModel = koinViewModel()
 ) {
     val uiState by viewModel.homeViewState.collectAsStateWithLifecycle()
+
+    HomeScreenBody(
+        modifier = modifier,
+        uiState = uiState,
+        onSearchValueChange = {
+            viewModel.handleIntent(HomeIntent.SearchNewValue(it))
+        },
+        onIncreaseProductQuantity = { product ->
+            viewModel.handleIntent(HomeIntent.IncreaseProductCount(product))
+        },
+        onDecreaseProductQuantity = { product ->
+            viewModel.handleIntent(HomeIntent.DecreaseProductCount(product))
+        },
+        onPressProduct = { product ->
+            viewModel.handleIntent(HomeIntent.ShowProductOptions(product))
+        },
+        onAddNewProductButtonClick = {
+            viewModel.handleIntent(HomeIntent.ShowAddProductBottomSheet)
+        },
+        onClearSearchBar = {
+            viewModel.handleIntent(HomeIntent.ClearSearchBar)
+        },
+        onDismissProductInfoDialog = {
+            viewModel.handleIntent(HomeIntent.HideAddProductBottomSheet)
+        },
+        onShowWarningMessage = {
+            viewModel.handleIntent(HomeIntent.ShowToast(it))
+        },
+        onSaveButtonClick = { id, productName, productPrice, productCount ->
+            viewModel.handleIntent(
+                HomeIntent.SaveProduct(
+                    id = id,
+                    name = productName,
+                    price = productPrice,
+                    productCount = productCount
+                )
+            )
+        },
+        onDismissProductOptionsDialog = {
+            viewModel.handleIntent(HomeIntent.HideProductOptions)
+        },
+        onDeleteItem = { product ->
+            viewModel.handleIntent(HomeIntent.DeleteProduct(product))
+        },
+        onEditItem = { product ->
+            viewModel.handleIntent(HomeIntent.EditProduct(product))
+        },
+        showToastMessage = {
+            viewModel.handleIntent(HomeIntent.ShowToast(it))
+        },
+        clearToast = {
+            viewModel.handleIntent(HomeIntent.ClearToast)
+        },
+        onShowFilterMenu = {
+            viewModel.handleIntent(HomeIntent.ShowFilterMenu)
+        },
+        onHideFilterMenu = {
+            viewModel.handleIntent(HomeIntent.HideFilterMenu)
+        },
+        onFirstOptionClicked = {
+            viewModel.handleIntent(HomeIntent.ShowAllProducts)
+        },
+        onSecondOptionClicked = {
+            viewModel.handleIntent(HomeIntent.FilterProductsWithZeroQuantity)
+        }
+    )
+}
+
+@Composable
+private fun HomeScreenBody(
+    modifier: Modifier = Modifier,
+    uiState: HomeUiViewState,
+    onSearchValueChange: (String) -> Unit = {},
+    onIncreaseProductQuantity: (Product) -> Unit = {},
+    onDecreaseProductQuantity: (Product) -> Unit = {},
+    onPressProduct: (Product) -> Unit = {},
+    onAddNewProductButtonClick: () -> Unit = {},
+    onClearSearchBar: () -> Unit = {},
+    onDismissProductInfoDialog: () -> Unit = {},
+    onDismissProductOptionsDialog: () -> Unit = {},
+    onShowWarningMessage: (String) -> Unit = {},
+    onSaveButtonClick: (
+        productId: Int?,
+        productName: String,
+        productPrice: Double,
+        productCount: Int
+    ) -> Unit = { _, _, _, _ -> },
+    onDeleteItem: (Product) -> Unit = {},
+    onEditItem: (Product) -> Unit = {},
+    showToastMessage: (String) -> Unit = {},
+    clearToast: () -> Unit = {},
+    onShowFilterMenu: () -> Unit = {},
+    onHideFilterMenu: () -> Unit = {},
+    onFirstOptionClicked: () -> Unit = {},
+    onSecondOptionClicked: () -> Unit = {},
+) {
     val context = LocalContext.current
 
     Scaffold(
@@ -53,12 +152,9 @@ fun HomeScreen(
                     modifier = Modifier
                         .padding(horizontal = 16.dp),
                     searchValue = uiState.searchBarValue,
-                    onSearchValueChange = {
-                        viewModel.handleIntent(HomeIntent.SearchNewValue(it))
-                    },
-                    onClearSearchValue = {
-                        viewModel.handleIntent(HomeIntent.ClearSearchBar)
-                    }
+                    onSearchBarValueChange = onSearchValueChange,
+                    onClearSearchBar = onClearSearchBar,
+                    onShowFilterMenu = onShowFilterMenu
                 )
                 LazyColumn(
                     modifier = Modifier
@@ -72,15 +168,9 @@ fun HomeScreen(
                     ) { product ->
                         ProductItem(
                             product = product,
-                            increaseCount = {
-                                viewModel.handleIntent(HomeIntent.IncreaseProductCount(product))
-                            },
-                            decreaseCount = {
-                                viewModel.handleIntent(HomeIntent.DecreaseProductCount(product))
-                            },
-                            onLongClickListener = {
-                                viewModel.handleIntent(HomeIntent.ShowProductOptions(product))
-                            }
+                            onIncreaseProductQuantity = onIncreaseProductQuantity,
+                            onDecreaseProductQuantity = onDecreaseProductQuantity,
+                            onPressProduct = onPressProduct
                         )
                     }
                 }
@@ -88,71 +178,63 @@ fun HomeScreen(
                     modifier = Modifier
                         .padding(bottom = 8.dp),
                     totalPrice = uiState.totalPrice,
-                    onAddButtonClick = {
-                        viewModel.handleIntent(HomeIntent.ShowAddProductBottomSheet)
-                    }
+                    onAddNewProductButtonClick = onAddNewProductButtonClick
                 )
             } else {
                 SearchBar(
                     modifier = Modifier
                         .padding(horizontal = 16.dp),
                     searchValue = uiState.searchBarValue,
-                    onSearchValueChange = {
-                        viewModel.handleIntent(HomeIntent.SearchNewValue(it))
-                    },
-                    onClearSearchValue = {
-                        viewModel.handleIntent(HomeIntent.ClearSearchBar)
-                    }
+                    onSearchBarValueChange = onSearchValueChange,
+                    onClearSearchBar = onClearSearchBar,
+                    onShowFilterMenu = onShowFilterMenu
                 )
-                DefaultEmptyListScreen()
+                DefaultEmptyListScreen(
+                    modifier = Modifier
+                        .weight(1f)
+                )
+                TotalValue(
+                    modifier = Modifier
+                        .padding(bottom = 8.dp),
+                    totalPrice = uiState.totalPrice,
+                    onAddNewProductButtonClick = onAddNewProductButtonClick
+                )
             }
         }
     }
 
     if (uiState.isAddProductBottomSheetOpen) {
         ProductInfoDialog(
-            onDismissDialog = {
-                viewModel.handleIntent(HomeIntent.HideAddProductBottomSheet)
-            },
+            onDismissProductInfoDialog = onDismissProductInfoDialog,
             product = uiState.selectedProduct,
-            showWarningMessage = {
-                viewModel.handleIntent(HomeIntent.ShowToast(it))
-            }
-        ) { id, productName, productPrice, productCount ->
-            viewModel.handleIntent(
-                HomeIntent.SaveProduct(
-                    id = id,
-                    name = productName,
-                    price = productPrice,
-                    productCount = productCount
-                )
-            )
-        }
+            onShowWarningMessage = onShowWarningMessage,
+            onSaveButtonClick = onSaveButtonClick
+        )
     }
 
     if (uiState.isProductOptions) {
         uiState.selectedProduct?.let { product ->
             ProductOptions(
                 product = product,
-                onDismissDialog = {
-                    viewModel.handleIntent(HomeIntent.HideProductOptions)
-                },
-                onDeleteItem = { product ->
-                    viewModel.handleIntent(HomeIntent.DeleteProduct(product))
-                },
-                onEditItem = { product ->
-                    viewModel.handleIntent(HomeIntent.EditProduct(product))
-                },
-                showToastMessage = {
-                    viewModel.handleIntent(HomeIntent.ShowToast(it))
-                }
+                onDismissProductOptionsDialog = onDismissProductOptionsDialog,
+                onDeleteItem = onDeleteItem,
+                onEditItem = onEditItem,
+                showToastMessage = showToastMessage
             )
         }
     }
 
     if (uiState.toastMessage?.isNotEmpty().orFalse()) {
         Toast.makeText(context, uiState.toastMessage, Toast.LENGTH_SHORT).show()
-        viewModel.handleIntent(HomeIntent.ClearToast)
+        clearToast()
+    }
+
+    if (uiState.showFilterMenu) {
+        FilterDropdownMenu(
+            onHideMenu = onHideFilterMenu,
+            onFirstOptionClicked = onFirstOptionClicked,
+            onSecondOptionClicked = onSecondOptionClicked,
+        )
     }
 }
 
@@ -161,5 +243,7 @@ fun HomeScreen(
 )
 @Composable
 private fun HomeScreenPreview() {
-    HomeScreen()
+    HomeScreenBody(
+        uiState = HomeUiViewState(),
+    )
 }

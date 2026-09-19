@@ -4,6 +4,7 @@ import com.antoniocostadossantos.listadecompras.domain.model.Product
 
 data class HomeUiViewState(
     val isLoading: Boolean = false,
+    val showFilterMenu: Boolean = false,
     val products: List<Product> = emptyList(),
     val isAddProductBottomSheetOpen: Boolean = false,
     val isProductOptions: Boolean = false,

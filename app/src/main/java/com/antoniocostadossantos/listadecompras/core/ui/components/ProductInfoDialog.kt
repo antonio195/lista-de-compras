@@ -31,8 +31,8 @@ import com.antoniocostadossantos.listadecompras.domain.model.Product
 fun ProductInfoDialog(
     modifier: Modifier = Modifier,
     product: Product?,
-    showWarningMessage: (String) -> Unit,
-    onDismissDialog: () -> Unit,
+    onShowWarningMessage: (String) -> Unit,
+    onDismissProductInfoDialog: () -> Unit,
     onSaveButtonClick: (
         productId: Int?,
         productName: String,
@@ -41,7 +41,7 @@ fun ProductInfoDialog(
     ) -> Unit,
 ) {
     BasicAlertDialog(
-        onDismissRequest = onDismissDialog
+        onDismissRequest = onDismissProductInfoDialog
     ) {
         Card {
             Column(
@@ -151,7 +151,7 @@ fun ProductInfoDialog(
                                 newProductCount
                             )
                         } else {
-                            showWarningMessage("Insira o nome do produto")
+                            onShowWarningMessage("Insira o nome do produto")
                         }
                     }
                 ) {

@@ -33,7 +33,7 @@ fun ProductOptions(
     modifier: Modifier = Modifier,
     product: Product,
     showToastMessage: (String) -> Unit,
-    onDismissDialog: () -> Unit,
+    onDismissProductOptionsDialog: () -> Unit,
     onDeleteItem: (Product) -> Unit,
     onEditItem: (Product) -> Unit,
 ) {
@@ -42,7 +42,7 @@ fun ProductOptions(
     BasicAlertDialog(
         modifier = modifier,
         onDismissRequest = {
-            onDismissDialog()
+            onDismissProductOptionsDialog()
         },
     ) {
         Card {
@@ -114,7 +114,7 @@ fun ProductOptions(
 @Composable
 private fun ProductOptionsPreview() {
     ProductOptions(
-        onDismissDialog = {},
+        onDismissProductOptionsDialog = {},
         onDeleteItem = {},
         onEditItem = {},
         product = Product(

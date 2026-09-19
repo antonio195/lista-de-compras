@@ -1,5 +1,7 @@
 package com.antoniocostadossantos.listadecompras.core.ui.components
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
@@ -14,61 +16,89 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.antoniocostadossantos.listadecompras.R
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun SearchBar(
     modifier: Modifier = Modifier,
     searchValue: String,
-    onSearchValueChange: (String) -> Unit,
-    onClearSearchValue: () -> Unit,
+    onSearchBarValueChange: (String) -> Unit,
+    onClearSearchBar: () -> Unit,
+    onShowFilterMenu: () -> Unit,
 ) {
     var localValue by remember { mutableStateOf(searchValue) }
 
     LaunchedEffect(localValue) {
-        delay(200)
+        delay(200.milliseconds)
         if (localValue != searchValue) {
             if (localValue.isNotEmpty()) {
-                onSearchValueChange(localValue)
+                onSearchBarValueChange(localValue)
             } else {
-                onClearSearchValue()
+                onClearSearchBar()
             }
         }
     }
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        OutlinedTextField(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            leadingIcon = {
+                Icon(
+                    Icons.Outlined.Search,
+                    contentDescription = null
+                )
+            },
+            trailingIcon = {
+                if (localValue.isNotEmpty()) {
+                    IconButton(
+                        onClick = {
+                            localValue = ""
+                            onClearSearchBar()
+                        }
+                    ) {
+                        Icon(
+                            Icons.Outlined.Delete,
+                            contentDescription = null
+                        )
+                    }
+                }
+            },
+            value = localValue,
+            label = {
+                Text(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    text = "Pesquise os produtos listados",
+                    maxLines = 1
+                )
+            },
+            onValueChange = {
+                localValue = it
+            },
+        )
 
-    OutlinedTextField(
-        modifier = modifier.fillMaxWidth(),
-        leadingIcon = {
+        IconButton(
+            onClick = {
+                onShowFilterMenu()
+            }
+        ) {
             Icon(
-                Icons.Outlined.Search,
+                painterResource(R.drawable.ic_filter),
                 contentDescription = null
             )
-        },
-        trailingIcon = {
-            if (localValue.isNotEmpty()) {
-                IconButton(
-                    onClick = {
-                        localValue = ""
-                        onClearSearchValue()
-                    }
-                ) {
-                    Icon(
-                        Icons.Outlined.Delete,
-                        contentDescription = null
-                    )
-                }
-            }
-        },
-        value = localValue,
-        label = {
-            Text("Pesquise os produtos listados")
-        },
-        onValueChange = {
-            localValue = it
-        },
-    )
+        }
+    }
 }
 
 @Preview(
@@ -78,7 +108,8 @@ fun SearchBar(
 private fun SearchBarColorsPreview() {
     SearchBar(
         searchValue = "",
-        onSearchValueChange = {},
-        onClearSearchValue = {}
+        onSearchBarValueChange = {},
+        onClearSearchBar = {},
+        onShowFilterMenu = {}
     )
 }

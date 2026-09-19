@@ -35,9 +35,9 @@ import com.antoniocostadossantos.listadecompras.domain.model.Product
 fun ProductItem(
     modifier: Modifier = Modifier,
     product: Product,
-    increaseCount: () -> Unit,
-    decreaseCount: () -> Unit,
-    onLongClickListener: () -> Unit,
+    onIncreaseProductQuantity: (Product) -> Unit,
+    onDecreaseProductQuantity: (Product) -> Unit,
+    onPressProduct: (Product) -> Unit,
 ) {
     Card(
         modifier = modifier
@@ -45,7 +45,7 @@ fun ProductItem(
             .combinedClickable(
                 onClick = {},
                 onLongClick = {
-                    onLongClickListener()
+                    onPressProduct(product)
                 }
             ),
     ) {
@@ -111,7 +111,7 @@ fun ProductItem(
                         modifier = Modifier
                             .background(Color.Gray, shape = CircleShape),
                         onClick = {
-                            decreaseCount()
+                            onDecreaseProductQuantity(product)
                         }
                     ) {
                         Icon(
@@ -127,7 +127,7 @@ fun ProductItem(
                         modifier = Modifier
                             .background(Color.Gray, shape = CircleShape),
                         onClick = {
-                            increaseCount()
+                            onIncreaseProductQuantity(product)
                         }
                     ) {
                         Icon(
@@ -152,8 +152,8 @@ private fun ProductItemPreview() {
             totalPrice = 10.22,
             itemCount = 23
         ),
-        increaseCount = {},
-        decreaseCount = {},
-        onLongClickListener = {}
+        onIncreaseProductQuantity = {},
+        onDecreaseProductQuantity = {},
+        onPressProduct = {}
     )
 }

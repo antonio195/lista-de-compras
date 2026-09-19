@@ -65,6 +65,36 @@ class HomeViewModel(
 
                 updateProduct(updated)
             }
+
+            HomeIntent.HideFilterMenu -> changeFilterMenuState(false)
+            HomeIntent.ShowFilterMenu -> changeFilterMenuState(true)
+            HomeIntent.FilterProductsWithZeroQuantity -> filterProductsWithZeroQuantity()
+            HomeIntent.ShowAllProducts -> loadProducts()
+        }
+    }
+
+    private fun filterProductsWithZeroQuantity() {
+        viewModelScope.launch {
+            val sortedProducts = _homeViewState.value.products.filter {
+                it.itemCount == 0
+            }.sortedBy { it.name }
+
+            _homeViewState.update {
+                _homeViewState.value.copy(
+                    products = sortedProducts
+                )
+            }
+        }
+        changeFilterMenuState(false)
+    }
+
+    private fun changeFilterMenuState(newValue: Boolean) {
+        viewModelScope.launch {
+            _homeViewState.update {
+                _homeViewState.value.copy(
+                    showFilterMenu = newValue
+                )
+            }
         }
     }
 
@@ -72,7 +102,8 @@ class HomeViewModel(
         viewModelScope.launch {
             val sortedProducts = _homeViewState.value.products.filter {
                 it.name.lowercase().normalize().contains(newSearchValue)
-            }
+            }.sortedBy { it.name }
+
             _homeViewState.update {
                 _homeViewState.value.copy(
                     searchBarValue = newSearchValue,

@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.sp
 fun TotalValue(
     modifier: Modifier = Modifier,
     totalPrice: Double,
-    onAddButtonClick: () -> Unit
+    onAddNewProductButtonClick: () -> Unit
 ) {
     Card(
         modifier = modifier
@@ -49,7 +49,7 @@ fun TotalValue(
             IconButton(
                 modifier = Modifier
                     .padding(horizontal = 16.dp),
-                onClick = onAddButtonClick
+                onClick = onAddNewProductButtonClick
             ) {
                 Icon(
                     modifier = Modifier
