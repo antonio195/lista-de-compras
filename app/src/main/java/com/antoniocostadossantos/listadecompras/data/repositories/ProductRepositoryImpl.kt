@@ -10,5 +10,6 @@ class ProductRepositoryImpl(
     override fun getAllProducts() = productDao.getAll()
     override fun getProductsByFilter(filter: String) = productDao.getProductsByFilter(filter)
     override suspend fun newProduct(newProduct: Product) = productDao.insertProduct(newProduct)
+    override suspend fun updateProduct(product: Product) = productDao.updateProduct(product)
     override suspend fun deleteProduct(newProduct: Product) = productDao.deleteProduct(newProduct)
 }

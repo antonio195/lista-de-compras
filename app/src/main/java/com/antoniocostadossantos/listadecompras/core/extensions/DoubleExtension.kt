@@ -9,3 +9,11 @@ fun Double.formatPrice(): Double {
         0.0
     }
 }
+
+fun Double.toCurrencyString(): String {
+    return try {
+        String.format(Locale.US, "%.2f", this)
+    } catch (_: Exception) {
+        "0.00"
+    }
+}

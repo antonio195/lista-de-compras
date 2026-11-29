@@ -3,7 +3,6 @@ package com.antoniocostadossantos.listadecompras.presenter.features.home.viewmod
 import com.antoniocostadossantos.listadecompras.domain.model.Product
 
 sealed class HomeIntent {
-    object LoadProducts : HomeIntent()
     data object ShowAddProductBottomSheet : HomeIntent()
     data object ShowAllProducts : HomeIntent()
     data object FilterProductsWithZeroQuantity : HomeIntent()

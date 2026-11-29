@@ -1,7 +1,7 @@
 package com.antoniocostadossantos.listadecompras.core.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,11 +17,11 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.antoniocostadossantos.listadecompras.core.extensions.toCurrencyString
 import com.antoniocostadossantos.listadecompras.domain.model.Product
 
 @Composable
@@ -42,12 +43,9 @@ fun ProductItem(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .combinedClickable(
-                onClick = {},
-                onLongClick = {
-                    onPressProduct(product)
-                }
-            ),
+            .clickable {
+                onPressProduct(product)
+            },
     ) {
         Column(
             modifier = Modifier.padding(top = 16.dp)
@@ -91,7 +89,7 @@ fun ProductItem(
                     modifier = Modifier
                 ) {
 
-                    Text("Unitário - R$ ${product.unitPrice}")
+                    Text("Unitário - R$ ${product.unitPrice.toCurrencyString()}")
                     Spacer(
                         modifier = Modifier
                             .size(8.dp)
@@ -101,7 +99,7 @@ fun ProductItem(
                         modifier = Modifier
                             .size(8.dp)
                     )
-                    Text("Total - R$ ${product.totalPrice}")
+                    Text("Total - R$ ${product.totalPrice.toCurrencyString()}")
                 }
 
                 Row(
@@ -109,14 +107,18 @@ fun ProductItem(
                 ) {
                     IconButton(
                         modifier = Modifier
-                            .background(Color.Gray, shape = CircleShape),
+                            .background(
+                                MaterialTheme.colorScheme.surfaceVariant,
+                                shape = CircleShape
+                            ),
                         onClick = {
                             onDecreaseProductQuantity(product)
                         }
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.KeyboardArrowDown,
-                            contentDescription = null
+                            contentDescription = "Diminuir quantidade",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     Spacer(
@@ -125,14 +127,18 @@ fun ProductItem(
                     )
                     IconButton(
                         modifier = Modifier
-                            .background(Color.Gray, shape = CircleShape),
+                            .background(
+                                MaterialTheme.colorScheme.surfaceVariant,
+                                shape = CircleShape
+                            ),
                         onClick = {
                             onIncreaseProductQuantity(product)
                         }
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.KeyboardArrowUp,
-                            contentDescription = null
+                            contentDescription = "Aumentar quantidade",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }

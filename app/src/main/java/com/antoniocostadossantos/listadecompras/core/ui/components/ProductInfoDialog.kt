@@ -24,6 +24,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.antoniocostadossantos.listadecompras.core.extensions.toCurrencyString
 import com.antoniocostadossantos.listadecompras.domain.model.Product
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -40,6 +41,8 @@ fun ProductInfoDialog(
         productCount: Int
     ) -> Unit,
 ) {
+    val isEditing = product != null
+
     BasicAlertDialog(
         onDismissRequest = onDismissProductInfoDialog
     ) {
@@ -49,24 +52,16 @@ fun ProductInfoDialog(
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                val defaultPrice = if (product?.unitPrice == null) {
-                    ""
-                } else {
-                    "${product.unitPrice}"
-                }
-                val defaultCount = if (product?.itemCount == null) {
-                    ""
-                } else {
-                    "${product.itemCount}"
-                }
-                var productName by remember { mutableStateOf(product?.name.orEmpty()) }
-                var productPrice by remember { mutableStateOf(defaultPrice) }
-                var productCount by remember { mutableStateOf(defaultCount) }
+                val defaultPrice = product?.unitPrice?.toCurrencyString().orEmpty()
+                val defaultCount = product?.itemCount?.toString().orEmpty()
+                var productName by remember(product?.id) { mutableStateOf(product?.name.orEmpty()) }
+                var productPrice by remember(product?.id) { mutableStateOf(defaultPrice) }
+                var productCount by remember(product?.id) { mutableStateOf(defaultCount) }
 
                 Text(
                     modifier = Modifier
                         .fillMaxWidth(),
-                    text = "Adicionar novo produto",
+                    text = if (isEditing) "Editar produto" else "Adicionar novo produto",
                     textAlign = TextAlign.Center,
                     style = TextStyle(
                         fontSize = 22.sp,
@@ -103,7 +98,7 @@ fun ProductInfoDialog(
                     },
                     label = { Text("Preço do produto") },
                     keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number
+                        keyboardType = KeyboardType.Decimal
                     )
                 )
 
@@ -132,26 +127,25 @@ fun ProductInfoDialog(
 
                 OutlinedButton(
                     onClick = {
-                        val newProductPrice = if (productPrice.isEmpty()) {
-                            0.0
-                        } else {
-                            productPrice.toDouble()
-                        }
+                        val newProductPrice = productPrice.toDoubleOrNull() ?: 0.0
+                        val newProductCount = productCount.toIntOrNull() ?: 0
 
-                        val newProductCount = if (productCount.isEmpty()) {
-                            0
-                        } else {
-                            productCount.toInt()
-                        }
-                        if (productName.isNotEmpty()) {
-                            onSaveButtonClick(
+                        when {
+                            productName.isBlank() ->
+                                onShowWarningMessage("Insira o nome do produto")
+
+                            productPrice.isNotEmpty() && productPrice.toDoubleOrNull() == null ->
+                                onShowWarningMessage("Preço inválido")
+
+                            productCount.isNotEmpty() && productCount.toIntOrNull() == null ->
+                                onShowWarningMessage("Quantidade inválida")
+
+                            else -> onSaveButtonClick(
                                 product?.id,
-                                productName,
+                                productName.trim(),
                                 newProductPrice,
                                 newProductCount
                             )
-                        } else {
-                            onShowWarningMessage("Insira o nome do produto")
                         }
                     }
                 ) {

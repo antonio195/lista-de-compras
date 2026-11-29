@@ -1,11 +1,14 @@
 package com.antoniocostadossantos.listadecompras.core.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -28,9 +31,13 @@ import kotlin.time.Duration.Companion.milliseconds
 fun SearchBar(
     modifier: Modifier = Modifier,
     searchValue: String,
+    showFilterMenu: Boolean,
     onSearchBarValueChange: (String) -> Unit,
     onClearSearchBar: () -> Unit,
     onShowFilterMenu: () -> Unit,
+    onHideFilterMenu: () -> Unit,
+    onFirstOptionClicked: () -> Unit,
+    onSecondOptionClicked: () -> Unit,
 ) {
     var localValue by remember { mutableStateOf(searchValue) }
 
@@ -44,6 +51,7 @@ fun SearchBar(
             }
         }
     }
+
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
@@ -88,15 +96,32 @@ fun SearchBar(
             },
         )
 
-        IconButton(
-            onClick = {
-                onShowFilterMenu()
+        Box {
+            IconButton(
+                onClick = {
+                    onShowFilterMenu()
+                }
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_filter),
+                    contentDescription = "Filtro"
+                )
             }
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_filter),
-                contentDescription = null
-            )
+
+            DropdownMenu(
+                expanded = showFilterMenu,
+                onDismissRequest = onHideFilterMenu,
+            ) {
+                DropdownMenuItem(
+                    text = { Text("Todos os produtos") },
+                    onClick = onFirstOptionClicked
+                )
+
+                DropdownMenuItem(
+                    text = { Text("Sem quantidade") },
+                    onClick = onSecondOptionClicked
+                )
+            }
         }
     }
 }
@@ -108,8 +133,12 @@ fun SearchBar(
 private fun SearchBarColorsPreview() {
     SearchBar(
         searchValue = "",
+        showFilterMenu = false,
         onSearchBarValueChange = {},
         onClearSearchBar = {},
-        onShowFilterMenu = {}
+        onShowFilterMenu = {},
+        onHideFilterMenu = {},
+        onFirstOptionClicked = {},
+        onSecondOptionClicked = {}
     )
 }

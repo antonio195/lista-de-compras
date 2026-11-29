@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -37,8 +36,6 @@ fun ProductOptions(
     onDeleteItem: (Product) -> Unit,
     onEditItem: (Product) -> Unit,
 ) {
-    val context = LocalContext.current
-
     BasicAlertDialog(
         modifier = modifier,
         onDismissRequest = {

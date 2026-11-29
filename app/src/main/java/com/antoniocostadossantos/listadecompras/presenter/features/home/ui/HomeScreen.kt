@@ -11,14 +11,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.antoniocostadossantos.listadecompras.core.extensions.orFalse
-import com.antoniocostadossantos.listadecompras.core.ui.components.FilterDropdownMenu
 import com.antoniocostadossantos.listadecompras.core.ui.components.ProductInfoDialog
 import com.antoniocostadossantos.listadecompras.core.ui.components.ProductItem
 import com.antoniocostadossantos.listadecompras.core.ui.components.ProductOptions
@@ -152,9 +151,13 @@ private fun HomeScreenBody(
                     modifier = Modifier
                         .padding(horizontal = 16.dp),
                     searchValue = uiState.searchBarValue,
+                    showFilterMenu = uiState.showFilterMenu,
                     onSearchBarValueChange = onSearchValueChange,
                     onClearSearchBar = onClearSearchBar,
-                    onShowFilterMenu = onShowFilterMenu
+                    onShowFilterMenu = onShowFilterMenu,
+                    onHideFilterMenu = onHideFilterMenu,
+                    onFirstOptionClicked = onFirstOptionClicked,
+                    onSecondOptionClicked = onSecondOptionClicked
                 )
                 LazyColumn(
                     modifier = Modifier
@@ -164,7 +167,7 @@ private fun HomeScreenBody(
                 ) {
                     items(
                         items = uiState.products,
-                        key = { it.id!! }
+                        key = { it.id ?: it.name }
                     ) { product ->
                         ProductItem(
                             product = product,
@@ -185,13 +188,22 @@ private fun HomeScreenBody(
                     modifier = Modifier
                         .padding(horizontal = 16.dp),
                     searchValue = uiState.searchBarValue,
+                    showFilterMenu = uiState.showFilterMenu,
                     onSearchBarValueChange = onSearchValueChange,
                     onClearSearchBar = onClearSearchBar,
-                    onShowFilterMenu = onShowFilterMenu
+                    onShowFilterMenu = onShowFilterMenu,
+                    onHideFilterMenu = onHideFilterMenu,
+                    onFirstOptionClicked = onFirstOptionClicked,
+                    onSecondOptionClicked = onSecondOptionClicked
                 )
                 DefaultEmptyListScreen(
                     modifier = Modifier
-                        .weight(1f)
+                        .weight(1f),
+                    message = if (uiState.searchBarValue.isNotEmpty()) {
+                        "Nenhum produto encontrado para sua busca"
+                    } else {
+                        "A lista de compras está vazia..."
+                    }
                 )
                 TotalValue(
                     modifier = Modifier
@@ -224,17 +236,12 @@ private fun HomeScreenBody(
         }
     }
 
-    if (uiState.toastMessage?.isNotEmpty().orFalse()) {
-        Toast.makeText(context, uiState.toastMessage, Toast.LENGTH_SHORT).show()
-        clearToast()
-    }
-
-    if (uiState.showFilterMenu) {
-        FilterDropdownMenu(
-            onHideMenu = onHideFilterMenu,
-            onFirstOptionClicked = onFirstOptionClicked,
-            onSecondOptionClicked = onSecondOptionClicked,
-        )
+    LaunchedEffect(uiState.toastMessage) {
+        val message = uiState.toastMessage
+        if (!message.isNullOrEmpty()) {
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            clearToast()
+        }
     }
 }
 
